@@ -8,9 +8,9 @@ export const Route = createFileRoute("/projects")({
   component: () => (
     <>
       <h1>Work</h1>
-      <ul className="rows">
+      <ul className="rows bento">
         {projects.map((p) => (
-          <li key={p.title}>
+          <li className="card" key={p.title}>
             <h2>{p.title}</h2>
             <p>{p.description}</p>
             <small>{p.category}: {p.stack.join(", ")}</small>

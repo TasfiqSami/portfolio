@@ -1,6 +1,5 @@
-:root { color-scheme: light dark; --bg: light-dark(#f4f6f4, #111814); --ink: light-dark(#14201a, #e5ece7);
-  --soft: light-dark(#53635a, #9cada3); --line: light-dark(#cdd6d0, #2b3830); --grass: light-dark(#1d6044, #6fcf9f);
-  --wire: light-dark(#bd3520, #ff7a63); }
+:root { color-scheme: dark; --bg: #07110d; --ink: #eafff3; --soft: #9dbcab; --line: #ffffff1a; --grass: #4dffa6; --wire: #ffb454;
+  --glass: #ffffff0a; --radius: 24px; --gap: 1.25rem; }
 * { box-sizing: border-box; margin: 0; }
 body { background: var(--bg); color: var(--ink); font: 1.0625rem/1.65 "Instrument Sans", system-ui, sans-serif; }
 .wrap { max-width: 66rem; margin: auto; padding: 0 1.25rem; }
@@ -38,3 +37,28 @@ figure { text-align: center; } figcaption { color: var(--soft); font-size: 0.85r
 small, dd { color: var(--soft); }
 dl > div { display: grid; grid-template-columns: minmax(8rem, 12rem) 1fr; gap: 1rem; padding: 0.6rem 0; }
 dt { font-weight: 600; }
+
+body { background: radial-gradient(60rem 40rem at 10% 0%, #10402b, transparent 60%), radial-gradient(50rem 40rem at 100% 45%, #0d2f3a, transparent 60%), var(--bg); overflow-x: hidden; }
+body::after { content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .07; z-index: 9; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+h1, h2 { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; }
+h1 { font-size: clamp(3.25rem, 10vw, 7.5rem); line-height: .95; max-width: 11ch; } h2 { font-size: clamp(2.25rem, 5vw, 3.5rem); }
+.hero { min-height: 75vh; } .hero h1 { font-size: clamp(3rem, 7vw, 5.75rem); }
+.card { background: radial-gradient(340px circle at var(--mx, -999px) var(--my, -999px), #4dffa626, transparent 60%), var(--glass);
+  border: 1px solid var(--line); border-radius: var(--radius); backdrop-filter: blur(12px); transition: border-color .3s, translate .3s; }
+.card:hover { border-color: #4dffa680; translate: 0 -4px; }
+figure.card { padding: 2rem 1rem; }
+.rows > li.card { border: 1px solid var(--line); padding: 1.75rem; margin-bottom: var(--gap); }
+.rows > li.card:hover { border-color: #4dffa680; }
+.bento { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); }
+.rows.bento > li { margin: 0; } .bento > li:first-child { grid-column: 1 / -1; }
+.button { background: var(--grass); color: var(--bg); border-radius: 99px; padding: .8rem 1.6rem; font-weight: 600; } header a.name, .button { text-decoration: none; }
+.net ul li { border-radius: 12px; }
+.net > li + li::before { background: linear-gradient(var(--wire) 50%, transparent 50%) 0 0 / 100% 10px; animation: flow .5s linear infinite; }
+@keyframes flow { to { background-position: 0 10px; } }
+.ticker { overflow: hidden; white-space: nowrap; border-block: 1px solid var(--line); padding: 1rem 0; margin-top: 3rem; font: italic 2rem "Instrument Serif", serif; }
+.ticker > div { display: flex; width: max-content; animation: tick 30s linear infinite; } .ticker span { white-space: pre; }
+@keyframes tick { to { transform: translateX(-50%); } }
+.cursor { position: fixed; left: -14px; top: -14px; width: 28px; height: 28px; border: 1.5px solid var(--grass); border-radius: 50%; pointer-events: none; z-index: 10; opacity: 0; transition: scale .2s, background .2s; }
+.cursor.on { scale: 1.8; background: #4dffa626; }
+@media (pointer: coarse), (prefers-reduced-motion: reduce) { .cursor { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ticker > div, .net li::before { animation: none !important; } }

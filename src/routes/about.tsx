@@ -20,7 +20,7 @@ export const Route = createFileRoute("/about")({
       <h2>Experience</h2>
       <ul className="rows">
         {experience.map((e) => (
-          <li key={e.role}>
+          <li className="card" key={e.role}>
             <h3>{e.role}</h3>
             <small>{e.company}, {e.period.replace("—", "to").toLowerCase()}</small>
             <ul>{e.points.map((p) => <li key={p}>{p}</li>)}</ul>

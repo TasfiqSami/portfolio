@@ -23,7 +23,7 @@ function Home() {
             {resume && <a href={resume} download>Download CV</a>}
           </p>
         </div>
-        <figure>
+        <figure className="card">
           <ol className="net">
             <li>Players</li>
             <li>Velocity proxy</li>
@@ -39,11 +39,14 @@ function Home() {
           <figcaption>A typical network layout: one proxy in front of several Paper servers.</figcaption>
         </figure>
       </section>
+      <div className="ticker" aria-hidden="true">
+        <div>{[0, 1].map((n) => <span key={n}>Java · Paper · Velocity · TypeScript · Next.js · PostgreSQL · Linux · </span>)}</div>
+      </div>
       <section>
         <h2>Recent work</h2>
-        <ul className="rows">
+        <ul className="rows bento">
           {projects.slice(0, 3).map((p) => (
-            <li key={p.title}>
+            <li className="card" key={p.title}>
               <h3>{p.title}</h3>
               <p>{p.description}</p>
               <small>{p.stack.join(", ")}</small>
