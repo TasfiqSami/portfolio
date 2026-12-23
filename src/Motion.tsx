@@ -7,6 +7,7 @@ import Lenis from "lenis";
 import { useEffect, useRef } from "react";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText);
+let intro = 1.3;
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function Motion() {
@@ -50,12 +51,13 @@ export function Motion() {
       const h1 = document.querySelector("main h1");
       if (h1) {
         const split = SplitText.create(h1, { type: "words", mask: "words" });
-        gsap.from(split.words, { yPercent: 110, duration: 1, stagger: 0.07, ease: "power4.out" });
+        gsap.from(split.words, { yPercent: 110, duration: 1, delay: intro, stagger: 0.07, ease: "power4.out" });
       }
       gsap.utils.toArray<HTMLElement>(".card, main h2").forEach((el) =>
         gsap.from(el, { y: 48, autoAlpha: 0, duration: 0.8, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 90%" } }),
       );
-      gsap.from(".net li", { scale: 0.6, autoAlpha: 0, stagger: 0.1, delay: 0.3, ease: "back.out(2)" });
+      gsap.from(".net li", { scale: 0.6, autoAlpha: 0, stagger: 0.1, delay: intro + 0.3, ease: "back.out(2)" });
+      intro = 0;
     },
     { dependencies: [path], revertOnUpdate: true },
   );

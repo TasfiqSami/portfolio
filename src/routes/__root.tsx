@@ -1,5 +1,6 @@
 import { HeadContent, Link, Outlet, Scripts, createRootRoute } from "@tanstack/react-router";
-import { nav, site, skillCategories, url } from "../data/site";
+import { Effects, Footer, Nav, fxHref } from "../Chrome";
+import { site, skillCategories, url } from "../data/site";
 import { Motion } from "../Motion";
 import css from "../styles.css?url";
 
@@ -32,6 +33,7 @@ export const Route = createRootRoute({
     ],
     links: [
       { rel: "stylesheet", href: css },
+      { rel: "stylesheet", href: fxHref },
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
       {
         rel: "stylesheet",
@@ -55,24 +57,12 @@ export const Route = createRootRoute({
     <div className="wrap">
       <Motion />
       <a className="skip" href="#main">Skip to content</a>
-      <header>
-        <Link to="/" className="name">{site.name}</Link>
-        <nav aria-label="Main">
-          {nav.map((n) => (
-            <Link key={n.to} to={n.to}>{n.label}</Link>
-          ))}
-        </nav>
-      </header>
+      <Effects />
+      <Nav />
       <main id="main">
         <Outlet />
       </main>
-      <footer>
-        <span>© {new Date().getFullYear()} {site.name}, {site.location}</span>
-        <span>
-          <a href={site.github}>GitHub</a> <a href={site.linkedin}>LinkedIn</a>{" "}
-          <a href={`mailto:${site.email}`}>Email</a>
-        </span>
-      </footer>
+      <Footer />
     </div>
   ),
   notFoundComponent: () => (
