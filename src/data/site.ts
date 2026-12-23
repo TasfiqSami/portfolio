@@ -8,20 +8,8 @@ export const site = {
   phone: "+880 1632-566353",
   location: "Dhaka, Bangladesh",
   website: "tasfiqahmed.com",
-  github: "https://github.com/tasfiqahmed",
+  github: "https://github.com/TasfiqSami",
   linkedin: "https://linkedin.com/in/tasfiqahmed",
-  roles: [
-    "Software Engineer",
-    "Full Stack Developer",
-    "Minecraft Network Developer",
-    "System Administrator",
-  ],
-  stats: [
-    { label: "Years Experience", value: 4, suffix: "+" },
-    { label: "Projects Completed", value: 50, suffix: "+" },
-    { label: "Happy Clients", value: 30, suffix: "+" },
-    { label: "Client Satisfaction", value: 100, suffix: "%" },
-  ],
 };
 
 export type SkillLevel = "Intermediate" | "Advanced" | "Expert";
@@ -156,7 +144,6 @@ export const projects: {
   category: ProjectCategory;
   description: string;
   stack: string[];
-  gradient: string;
   github?: string;
   demo?: string;
 }[] = [
@@ -166,7 +153,6 @@ export const projects: {
     description:
       "Large-scale Minecraft network with custom plugins, economies, PvP, and event frameworks tuned for thousands of concurrent players.",
     stack: ["Java", "Paper", "Velocity", "PacketEvents", "LuckPerms"],
-    gradient: "from-[oklch(0.55_0.24_262)] to-[oklch(0.72_0.18_258)]",
   },
   {
     title: "E-Commerce Platform",
@@ -174,7 +160,6 @@ export const projects: {
     description:
       "Full-stack storefront with payment integration, order management, and a polished dashboard for merchants.",
     stack: ["Next.js", "PostgreSQL", "Prisma", "Stripe"],
-    gradient: "from-[oklch(0.6_0.22_270)] to-[oklch(0.7_0.18_240)]",
   },
   {
     title: "Server Management Panel",
@@ -182,7 +167,6 @@ export const projects: {
     description:
       "Web dashboard for provisioning, monitoring, and orchestrating game server nodes with real-time metrics.",
     stack: ["Node.js", "Linux", "REST", "WebSockets"],
-    gradient: "from-[oklch(0.55_0.2_220)] to-[oklch(0.7_0.15_260)]",
   },
   {
     title: "Auth & Billing API",
@@ -190,7 +174,6 @@ export const projects: {
     description:
       "Multi-tenant REST API with JWT auth, role-based access, and Stripe-backed subscription billing.",
     stack: ["Node.js", "PostgreSQL", "Prisma", "Zod"],
-    gradient: "from-[oklch(0.6_0.22_260)] to-[oklch(0.55_0.24_282)]",
   },
   {
     title: "Deployment Automation",
@@ -198,7 +181,6 @@ export const projects: {
     description:
       "CLI + scripts that provision VPS environments, configure Nginx / SSL, and roll out zero-downtime deploys.",
     stack: ["Bash", "Nginx", "systemd", "GitHub Actions"],
-    gradient: "from-[oklch(0.5_0.2_240)] to-[oklch(0.65_0.2_258)]",
   },
   {
     title: "Realtime Player Dashboard",
@@ -206,55 +188,27 @@ export const projects: {
     description:
       "Analytics surface for Minecraft networks showing live player counts, revenue, and server health.",
     stack: ["Next.js", "Prisma", "PostgreSQL", "Recharts"],
-    gradient: "from-[oklch(0.6_0.2_275)] to-[oklch(0.7_0.15_255)]",
-  },
-];
-
-export const reviews = [
-  {
-    name: "Arman R.",
-    role: "Business Owner",
-    quote:
-      "Tasfiq delivered an exceptional solution beyond my expectations. Highly professional and very easy to work with.",
-  },
-  {
-    name: "Sarah Johnson",
-    role: "CEO, TechStart",
-    quote:
-      "Amazing developer! The quality of work, attention to detail, and support are absolutely top-notch.",
-  },
-  {
-    name: "Rifat Ahmed",
-    role: "Server Owner",
-    quote:
-      "The Minecraft network he built for us is smooth, optimized, and runs perfectly at scale.",
-  },
-  {
-    name: "Emily Chen",
-    role: "Product Lead",
-    quote:
-      "Clean architecture, thoughtful decisions, and shipped on time. He treats the codebase like it's his own.",
-  },
-  {
-    name: "Marco Villani",
-    role: "Founder",
-    quote:
-      "One of the best backend engineers I've worked with. Solid systems, great communication, zero drama.",
-  },
-  {
-    name: "Aditi K.",
-    role: "Tech Lead",
-    quote:
-      "Refactored a mess of legacy code into something maintainable. Our deploy cadence doubled after his work.",
   },
 ];
 
 export const nav = [
-  { to: "/", label: "Home" },
+  { to: "/projects", label: "Work" },
   { to: "/about", label: "About" },
-  { to: "/skills", label: "Skills" },
-  { to: "/projects", label: "Projects" },
-  { to: "/experience", label: "Experience" },
-  { to: "/reviews", label: "Reviews" },
   { to: "/contact", label: "Contact" },
 ] as const;
+
+export const url = "https://tasfiqahmed.com";
+
+/** Put resume.pdf in /public and set this to "/resume.pdf" to show the CV link. */
+export const resume = "";
+
+export const seo = (path: string, title: string, description: string) => ({
+  meta: [
+    { title },
+    { name: "description", content: description },
+    { property: "og:title", content: title },
+    { property: "og:description", content: description },
+    { property: "og:url", content: url + path },
+  ],
+  links: [{ rel: "canonical", href: url + path }],
+});
