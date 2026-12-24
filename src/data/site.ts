@@ -112,7 +112,7 @@ export const experience = [
     points: [
       "Build advanced Java plugins on Paper and Velocity for large-scale multiplayer networks.",
       "Ship ranks, PvP, anti-cheat and economy systems on top of PacketEvents and LuckPerms.",
-      "Engineer proxy topology, database schemas, and performance tuning for thousands of concurrent players.",
+      "Engineer proxy topology, database schemas, and performance tuning for busy servers.",
     ],
   },
   {
@@ -137,58 +137,17 @@ export const experience = [
   },
 ];
 
-export type ProjectCategory = "Minecraft" | "Web" | "Backend" | "Infrastructure" | "Tools";
+export const groups = ["SYXLOR", "Plugins and mods", "Communities"] as const;
 
-export const projects: {
-  title: string;
-  category: ProjectCategory;
-  description: string;
-  stack: string[];
-  github?: string;
-  demo?: string;
-}[] = [
-  {
-    title: "TimeCatchers Network",
-    category: "Minecraft",
-    description:
-      "Large-scale Minecraft network with custom plugins, economies, PvP, and event frameworks tuned for thousands of concurrent players.",
-    stack: ["Java", "Paper", "Velocity", "PacketEvents", "LuckPerms"],
-  },
-  {
-    title: "E-Commerce Platform",
-    category: "Web",
-    description:
-      "Full-stack storefront with payment integration, order management, and a polished dashboard for merchants.",
-    stack: ["Next.js", "PostgreSQL", "Prisma", "Stripe"],
-  },
-  {
-    title: "Server Management Panel",
-    category: "Infrastructure",
-    description:
-      "Web dashboard for provisioning, monitoring, and orchestrating game server nodes with real-time metrics.",
-    stack: ["Node.js", "Linux", "REST", "WebSockets"],
-  },
-  {
-    title: "Auth & Billing API",
-    category: "Backend",
-    description:
-      "Multi-tenant REST API with JWT auth, role-based access, and Stripe-backed subscription billing.",
-    stack: ["Node.js", "PostgreSQL", "Prisma", "Zod"],
-  },
-  {
-    title: "Deployment Automation",
-    category: "Tools",
-    description:
-      "CLI + scripts that provision VPS environments, configure Nginx / SSL, and roll out zero-downtime deploys.",
-    stack: ["Bash", "Nginx", "systemd", "GitHub Actions"],
-  },
-  {
-    title: "Realtime Player Dashboard",
-    category: "Web",
-    description:
-      "Analytics surface for Minecraft networks showing live player counts, revenue, and server health.",
-    stack: ["Next.js", "Prisma", "PostgreSQL", "Recharts"],
-  },
+export const projects: { group: (typeof groups)[number]; title: string; description: string; stack: string; link: string }[] = [
+  { group: "SYXLOR", title: "Syxlor Deen", description: "A Quran and Islamic learning app with reading, audio, study tools and prayer times.", stack: "React, Vite, Express", link: "https://github.com/TasfiqSami/syxlor-deen" },
+  { group: "SYXLOR", title: "Syxlor MD Viewer", description: "A private Markdown workspace with autosave, folders, revision history and exports.", stack: "TypeScript, Node.js, SQLite", link: "https://github.com/TasfiqSami/advanced-mdviewer" },
+  { group: "SYXLOR", title: "FriendShield", description: "A client-side Fabric mod that stops you hitting your friends by accident.", stack: "Java, Fabric", link: "https://github.com/Syxlor/FriendShield" },
+  { group: "Plugins and mods", title: "EggHolder", description: "A Paper event where one player carries the Dragon Egg and everyone else hunts them.", stack: "Java, Paper", link: "https://github.com/TasfiqSami/EggHolder" },
+  { group: "Plugins and mods", title: "RenderfrostCore", description: "Permissions, punishments, chat filtering and a Discord bot in one SMP plugin.", stack: "Java, Paper", link: "https://github.com/TasfiqSami/RenderfrostCore" },
+  { group: "Plugins and mods", title: "Hotbar Heads", description: "A HUD mod that shows your skin head and name above the XP level.", stack: "Java, Fabric", link: "https://github.com/TasfiqSami/Hotbar-Heads" },
+  { group: "Communities", title: "TimeCatchers Network", description: "Custom plugins, economies, PvP and event systems for a Minecraft network.", stack: "Paper, Velocity, LuckPerms", link: "https://github.com/TasfiqSami/timecatchers" },
+  { group: "Communities", title: "DreamPlayz", description: "Website and server systems for the DreamPlayz community.", stack: "PHP, Java", link: "" },
 ];
 
 export const nav = [

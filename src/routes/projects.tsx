@@ -1,22 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { projects, seo } from "../data/site";
+import { seo } from "../data/site";
+import { Work } from "../Work";
 
 export const Route = createFileRoute("/projects")({
   head: () =>
     seo("/projects", "Projects by Tasfiq Ahmed",
-      "Minecraft networks, web platforms, backend APIs and server tooling built by Tasfiq Ahmed."),
+      "SYXLOR apps, Minecraft plugins and mods, and community networks built by Tasfiq Ahmed."),
   component: () => (
     <>
-      <h1>Work</h1>
-      <ul className="rows bento">
-        {projects.map((p) => (
-          <li className="card" key={p.title}>
-            <h2>{p.title}</h2>
-            <p>{p.description}</p>
-            <small>{p.category}: {p.stack.join(", ")}</small>
-          </li>
-        ))}
-      </ul>
+      <h1>Things I’ve built</h1>
+      <Work />
     </>
   ),
 });

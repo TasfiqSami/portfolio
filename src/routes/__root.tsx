@@ -2,6 +2,7 @@ import { HeadContent, Link, Outlet, Scripts, createRootRoute } from "@tanstack/r
 import { Effects, Footer, Nav, fxHref } from "../Chrome";
 import { site, skillCategories, url } from "../data/site";
 import { Motion } from "../Motion";
+import theme from "../theme.css?url";
 import css from "../styles.css?url";
 
 const ld = {
@@ -14,7 +15,7 @@ const ld = {
       url,
       jobTitle: site.title,
       email: site.email,
-      sameAs: [site.github, site.linkedin],
+      sameAs: [site.github, site.linkedin, "https://syxlor.xyz"],
       address: { "@type": "PostalAddress", addressLocality: "Dhaka", addressCountry: "BD" },
       knowsAbout: skillCategories.flatMap((c) => c.skills.map((s) => s.name)),
     },
@@ -34,10 +35,11 @@ export const Route = createRootRoute({
     links: [
       { rel: "stylesheet", href: css },
       { rel: "stylesheet", href: fxHref },
+      { rel: "stylesheet", href: theme },
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;600&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Sora:wght@600;800&family=JetBrains+Mono:wght@400;600&family=Instrument+Sans:wght@400;600&display=swap",
       },
     ],
     scripts: [{ type: "application/ld+json", children: JSON.stringify(ld) }],
