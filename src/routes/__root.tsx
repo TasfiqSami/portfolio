@@ -1,8 +1,5 @@
 import { HeadContent, Link, Outlet, Scripts, createRootRoute } from "@tanstack/react-router";
-import { Effects, Footer, Nav, fxHref } from "../Chrome";
-import { site, skillCategories, url } from "../data/site";
-import { Motion } from "../Motion";
-import theme from "../theme.css?url";
+import { nav, site, skillCategories, url } from "../data/site";
 import css from "../styles.css?url";
 
 const ld = {
@@ -34,13 +31,7 @@ export const Route = createRootRoute({
     ],
     links: [
       { rel: "stylesheet", href: css },
-      { rel: "stylesheet", href: fxHref },
-      { rel: "stylesheet", href: theme },
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Sora:wght@600;800&family=JetBrains+Mono:wght@400;600&family=Instrument+Sans:wght@400;600&display=swap",
-      },
     ],
     scripts: [{ type: "application/ld+json", children: JSON.stringify(ld) }],
   }),
@@ -57,14 +48,17 @@ export const Route = createRootRoute({
   ),
   component: () => (
     <div className="wrap">
-      <Motion />
-      <a className="skip" href="#main">Skip to content</a>
-      <Effects />
-      <Nav />
-      <main id="main">
+      <header>
+        <Link to="/">← Back to the world</Link>
+        <nav aria-label="Main">
+          {nav.map((n) => (
+            <Link key={n.to} to={n.to}>{n.label}</Link>
+          ))}
+        </nav>
+      </header>
+      <main>
         <Outlet />
       </main>
-      <Footer />
     </div>
   ),
   notFoundComponent: () => (
