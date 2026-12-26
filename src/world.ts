@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import { Sky } from "three/addons/objects/Sky.js";
 import { Water } from "three/addons/objects/Water.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 import { projects, site } from "./data/site";
 
 export type Place = { name: string; text: string; link: string; x: number; z: number; color: number };
@@ -42,6 +44,14 @@ export function createWorld(box: HTMLElement, onNear: (p: Place | null) => void,
   const brick = texture("brick_diffuse.jpg", 1);
   const wood = texture("hardwood2_diffuse.jpg", 1);
 
+  const cdn = "https://cdn.jsdelivr.net/gh/mrdoob/three.js@r180/examples/";
+  new HDRLoader().load(`${cdn}textures/equirectangular/venice_sunset_1k.hdr`, (hdr) => {
+    hdr.mapping = THREE.EquirectangularReflectionMapping;
+    scene.environment = hdr;
+    scene.environmentIntensity = 0.6;
+  });
+  const bump = texture("brick_bump.jpg", 1, false);
+
   const sunDir = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(72), THREE.MathUtils.degToRad(35));
   const sky = new Sky();
   sky.scale.setScalar(1500);
@@ -71,7 +81,7 @@ export function createWorld(box: HTMLElement, onNear: (p: Place | null) => void,
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.bias = -0.0005;
   Object.assign(sun.shadow.camera, { left: -28, right: 28, top: 28, bottom: -28, far: 120 });
-  scene.add(sun, sun.target, new THREE.HemisphereLight(0xbfdcff, 0x4a5a2a, 1.3));
+  scene.add(sun, sun.target, new THREE.HemisphereLight(0xbfdcff, 0x4a5a2a, 0.6));
 
   const std = (p: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial({ roughness: 0.9, ...p });
   const mesh = (geo: THREE.BufferGeometry, mat: THREE.Material, x = 0, y = 0, z = 0, parent: THREE.Object3D = scene) => {
@@ -142,6 +152,7 @@ export function createWorld(box: HTMLElement, onNear: (p: Place | null) => void,
   const leaves = [0x3f6b25, 0x55802b, 0x2f5a27].map((color) => std({ color, flatShading: true }));
   const bark = std({ map: wood, color: 0x8a6a50 });
   const trunk = new THREE.CylinderGeometry(0.22, 0.38, 2.4, 9);
+  const trees: THREE.Group[] = [];
   for (let i = 0; i < 45; i++) {
     const [x, z] = spot(3.8);
     const s = 0.7 + Math.random() * 0.7;
@@ -149,6 +160,7 @@ export function createWorld(box: HTMLElement, onNear: (p: Place | null) => void,
     tree.position.set(x, 0, z);
     tree.scale.setScalar(s);
     scene.add(tree);
+    trees.push(tree);
     mesh(trunk, bark, 0, 1.2, 0, tree);
     const m = leaves[i % 3];
     mesh(leaf, m, 0, 3.1, 0, tree);
@@ -183,7 +195,7 @@ export function createWorld(box: HTMLElement, onNear: (p: Place | null) => void,
   }
 
   // one cottage per place
-  const walls = std({ map: brick });
+  const walls = std({ map: brick, bumpMap: bump, bumpScale: 4 });
   const roof = std({ map: wood, color: 0x9a4a35, flatShading: true });
   const door = std({ map: wood });
   const flags: THREE.Object3D[] = [];
@@ -235,6 +247,34 @@ export function createWorld(box: HTMLElement, onNear: (p: Place | null) => void,
   mesh(new THREE.SphereGeometry(0.33, 24, 18), std({ color: 0xc68d6b, roughness: 0.7 }), 0, 2.15, 0, hero);
   mesh(new THREE.SphereGeometry(0.36, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.52), std({ color: 0x17100d }), 0, 2.2, -0.03, hero).rotation.x = -0.25;
   scene.add(hero);
+  // the capsule figure above stands in until the human model arrives
+  const models = new GLTFLoader();
+  let mixer: THREE.AnimationMixer | null = null;
+  let idle: THREE.AnimationAction | null = null;
+  let run: THREE.AnimationAction | null = null;
+  models.load(`${cdn}models/gltf/Soldier.glb`, (gltf) => {
+    hero.clear();
+    gltf.scene.scale.setScalar(1.35);
+    gltf.scene.rotation.y = Math.PI;
+    gltf.scene.traverse((o) => (o.castShadow = o.receiveShadow = true));
+    hero.add(gltf.scene);
+    mixer = new THREE.AnimationMixer(gltf.scene);
+    const clip = (name: string) => mixer!.clipAction(THREE.AnimationClip.findByName(gltf.animations, name)!);
+    idle = clip("Idle").play();
+    run = clip("Run").play();
+    run.weight = 0;
+  });
+  const birds: { body: THREE.Object3D; mixer: THREE.AnimationMixer }[] = [];
+  models.load(`${cdn}models/gltf/Stork.glb`, (gltf) => {
+    for (let i = 0; i < 5; i++) {
+      const body = gltf.scene.clone();
+      body.scale.setScalar(0.018);
+      scene.add(body);
+      const m = new THREE.AnimationMixer(body);
+      m.clipAction(gltf.animations[0]).play().time = i * 0.3;
+      birds.push({ body, mixer: m });
+    }
+  });
   const egg = mesh(new THREE.SphereGeometry(0.45, 24, 18).scale(1, 1.35, 1), std({ color: 0x1a0b2e, emissive: 0x6d28d9, emissiveIntensity: 0.6, roughness: 0.3 }), -18, 0.7, 14);
   let carried = false;
 
@@ -270,7 +310,7 @@ export function createWorld(box: HTMLElement, onNear: (p: Place | null) => void,
   let near: Place | null = null;
   let last = performance.now();
   const move = new THREE.Vector3();
-  const view = new THREE.Vector3(0, 8.5, 15);
+  const view = new THREE.Vector3(0, 6, 12);
   camera.position.copy(view);
   renderer.setAnimationLoop((now) => {
     const dt = Math.min((now - last) / 1000, 0.05);
@@ -285,7 +325,7 @@ export function createWorld(box: HTMLElement, onNear: (p: Place | null) => void,
     const walking = move.lengthSq() > 0.05;
     if (walking) {
       move.normalize();
-      hero.position.addScaledVector(move, 8 * dt).setY(0).clampLength(0, R + 1);
+      hero.position.addScaledVector(move, 6.5 * dt).setY(0).clampLength(0, R + 1);
       hero.rotation.y = Math.atan2(move.x, move.z);
       for (const p of places) {
         const dx = hero.position.x - p.x;
@@ -300,6 +340,22 @@ export function createWorld(box: HTMLElement, onNear: (p: Place | null) => void,
     const swing = walking ? Math.sin(now / 100) * 0.7 : 0;
     legs.forEach((l, i) => (l.rotation.x = i ? -swing : swing));
     arms.forEach((l, i) => (l.rotation.x = i ? swing : -swing));
+    if (idle && run) {
+      run.weight = THREE.MathUtils.damp(run.weight, walking ? 1 : 0, 10, dt);
+      idle.weight = 1 - run.weight;
+      mixer!.update(dt);
+    }
+    birds.forEach((b, i) => {
+      const a = now / 9000 + i * 0.25;
+      b.body.position.set(Math.cos(a) * (26 + i * 2), 11 + i * 0.7, Math.sin(a) * (26 + i * 2));
+      b.body.rotation.y = -a;
+      b.mixer.update(dt);
+    });
+    // keep the view clear: hide trees standing between the camera and the player
+    for (const t of trees) {
+      const ahead = t.position.z - hero.position.z;
+      t.visible = !(ahead > -1 && ahead < 15 && Math.abs(t.position.x - hero.position.x) < 4);
+    }
     camera.position.lerp(move.copy(hero.position).add(view), 1 - Math.exp(-5 * dt));
     camera.lookAt(hero.position.x, 2, hero.position.z);
     sun.target.position.copy(hero.position);
