@@ -3,6 +3,7 @@ import { Sky } from "three/addons/objects/Sky.js";
 import { Water } from "three/addons/objects/Water.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
+import { createAvatar } from "./avatar";
 import { createIsland } from "./island";
 import { projects, site } from "./data/site";
 
@@ -140,38 +141,11 @@ export function createWorld(box: HTMLElement, onNear: (p: Place | null) => void,
     g.add(label);
   });
 
-  const hero = new THREE.Group();
-  const limb = (r: number, len: number, color: number, x: number, y: number) => {
-    const pivot = new THREE.Group();
-    pivot.position.set(x, y, 0);
-    hero.add(pivot);
-    mesh(new THREE.CapsuleGeometry(r, len, 4, 10), std({ color }), 0, -len / 2 - r / 2, 0, pivot);
-    return pivot;
-  };
-  const legs = [limb(0.16, 0.55, 0x22344d, -0.2, 0.9), limb(0.16, 0.55, 0x22344d, 0.2, 0.9)];
-  const arms = [limb(0.11, 0.55, 0x0e7490, -0.52, 1.7), limb(0.11, 0.55, 0x0e7490, 0.52, 1.7)];
-  mesh(new THREE.CapsuleGeometry(0.34, 0.45, 6, 14), std({ color: 0x0e7490 }), 0, 1.35, 0, hero);
-  mesh(new THREE.SphereGeometry(0.33, 24, 18), std({ color: 0xc68d6b, roughness: 0.7 }), 0, 2.15, 0, hero);
-  mesh(new THREE.SphereGeometry(0.36, 24, 12, 0, Math.PI * 2, 0, Math.PI * 0.52), std({ color: 0x17100d }), 0, 2.2, -0.03, hero).rotation.x = -0.25;
+  const avatar = createAvatar();
+  const hero = avatar.group;
   hero.position.y = 1;
   scene.add(hero);
-  // the capsule figure above stands in until the human model arrives
   const models = new GLTFLoader();
-  let mixer: THREE.AnimationMixer | null = null;
-  let idle: THREE.AnimationAction | null = null;
-  let run: THREE.AnimationAction | null = null;
-  models.load(`${cdn}models/gltf/Soldier.glb`, (gltf) => {
-    hero.clear();
-    gltf.scene.scale.setScalar(1.35);
-    gltf.scene.rotation.y = Math.PI;
-    gltf.scene.traverse((o) => (o.castShadow = o.receiveShadow = true));
-    hero.add(gltf.scene);
-    mixer = new THREE.AnimationMixer(gltf.scene);
-    const clip = (name: string) => mixer!.clipAction(THREE.AnimationClip.findByName(gltf.animations, name)!);
-    idle = clip("Idle").play();
-    run = clip("Run").play();
-    run.weight = 0;
-  });
   const birds: { body: THREE.Object3D; mixer: THREE.AnimationMixer }[] = [];
   models.load(`${cdn}models/gltf/Stork.glb`, (gltf) => {
     for (let i = 0; i < 5; i++) {
@@ -218,7 +192,7 @@ export function createWorld(box: HTMLElement, onNear: (p: Place | null) => void,
   let near: Place | null = null;
   let last = performance.now();
   const move = new THREE.Vector3();
-  const view = new THREE.Vector3(0, 7, 13);
+  const view = new THREE.Vector3(0, 5.2, 9.5);
   camera.position.copy(hero.position).add(view);
   renderer.setAnimationLoop((now) => {
     const dt = Math.min((now - last) / 1000, 0.05);
@@ -251,14 +225,7 @@ export function createWorld(box: HTMLElement, onNear: (p: Place | null) => void,
         target = null;
       } else hero.position.y = h;
     }
-    const swing = walking ? Math.sin(now / 100) * 0.7 : 0;
-    legs.forEach((l, i) => (l.rotation.x = i ? -swing : swing));
-    arms.forEach((l, i) => (l.rotation.x = i ? swing : -swing));
-    if (idle && run) {
-      run.weight = THREE.MathUtils.damp(run.weight, walking ? 1 : 0, 10, dt);
-      idle.weight = 1 - run.weight;
-      mixer!.update(dt);
-    }
+    avatar.update(dt, walking);
     birds.forEach((b, i) => {
       const a = now / 9000 + i * 0.25;
       b.body.position.set(Math.cos(a) * (40 + i * 3), 17 + i, Math.sin(a) * (40 + i * 3));
@@ -267,7 +234,7 @@ export function createWorld(box: HTMLElement, onNear: (p: Place | null) => void,
     });
     clearView(hero.position);
     camera.position.lerp(move.copy(hero.position).add(view), 1 - Math.exp(-5 * dt));
-    camera.lookAt(hero.position.x, hero.position.y + 1.5, hero.position.z);
+    camera.lookAt(hero.position.x, hero.position.y + 1.7, hero.position.z);
     sun.target.position.copy(hero.position);
     sun.position.copy(hero.position).addScaledVector(sunDir, 60);
     water.material.uniforms.time.value = now / 1600;
