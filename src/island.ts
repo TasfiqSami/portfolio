@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { createLife } from "./life";
 import type { Place } from "./world";
 
 const hash = (x: number, z: number) => {
@@ -189,8 +190,11 @@ export function createIsland(scene: THREE.Scene, places: Place[], grass: THREE.T
     scene.add(s);
   }
 
+  const animate = createLife(scene, places, height, wood);
+
   // hide anything tall that stands between the camera and the player
   const clearView = (hero: THREE.Vector3) => {
+    animate();
     for (const grove of groves)
       grove.spots.forEach((s, i) => {
         const ahead = s.z - hero.z;
