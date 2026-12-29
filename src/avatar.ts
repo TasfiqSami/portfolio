@@ -1,5 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { upgradeScenery } from "./models";
+import { places } from "./world";
 
 const models = "https://cdn.jsdelivr.net/gh/mrdoob/three.js@r180/examples/models/gltf/";
 
@@ -70,6 +72,9 @@ export function createAvatar() {
     run = clips.run.play();
     run.weight = 0;
   });
+
+  // by the next tick the player has joined the scene, so the scenery around it can be upgraded
+  setTimeout(() => group.parent && upgradeScenery(group.parent, places));
 
   const update = (dt: number, walking: boolean) => {
     if (!mixer || !idle || !run) return;
