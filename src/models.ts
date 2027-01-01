@@ -6,8 +6,68 @@ import type { Place } from "./world";
 // which Blender model replaces which placeholder, keyed by the placeholder's colour
 const plants: Record<string, string> = { "3f6b25": "Tree", "55802b": "Tree", "24462c": "Pine", "4f8a2e": "Palm", "827d75": "Rock" };
 
+/** Bumps for the ground, generated here so there is no file to host. */
+function groundNormals() {
+  const size = 256;
+  const height = new Float32Array(size * size);
+  for (const [cells, weight] of [[8, 0.5], [32, 0.3], [96, 0.35]]) {
+    const grid = Array.from({ length: cells * cells }, Math.random);
+    const at = (x: number, y: number) => grid[(y % cells) * cells + (x % cells)];
+    for (let y = 0; y < size; y++)
+      for (let x = 0; x < size; x++) {
+        const u = (x * cells) / size, v = (y * cells) / size;
+        const i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j;
+        height[y * size + x] += weight * ((at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b);
+      }
+  }
+  const data = new Uint8Array(size * size * 4);
+  const h = (x: number, y: number) => height[((y + size) % size) * size + ((x + size) % size)];
+  const n = new THREE.Vector3();
+  for (let y = 0; y < size; y++)
+    for (let x = 0; x < size; x++) {
+      n.set((h(x - 1, y) - h(x + 1, y)) * 5, (h(x, y - 1) - h(x, y + 1)) * 5, 1).normalize();
+      data.set([n.x * 127 + 128, n.y * 127 + 128, n.z * 127 + 128, 255], (y * size + x) * 4);
+    }
+  const texture = new THREE.DataTexture(data, size, size);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(40, 40);
+  texture.generateMipmaps = true;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+const time = { value: 0 };
+
+/** Bend instanced leaves and grass a little, more the higher they are. */
+function sway(material: THREE.Material) {
+  if (material.userData.sways) return;
+  material.userData.sways = true;
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.time = time;
+    shader.vertexShader = "uniform float time;\n" + shader.vertexShader.replace(
+      "#include <begin_vertex>",
+      "#include <begin_vertex>\n#ifdef USE_INSTANCING\ntransformed.x += sin(time * 1.6 + instanceMatrix[3].x * 0.35 + instanceMatrix[3].z * 0.27 + position.y) * 0.035 * max(position.y, 0.0);\n#endif",
+    );
+  };
+  material.needsUpdate = true;
+}
+
 /** Swap the code-built shapes for the models in /public/models/island.glb. Without the file, nothing changes. */
 export async function upgradeScenery(scene: THREE.Object3D, places: Place[]) {
+  for (const thing of scene.children) {
+    if (thing instanceof THREE.InstancedMesh) {
+      const material = thing.material as THREE.MeshStandardMaterial;
+      if (material.color?.getHexString() === "739c36") sway(material);
+    } else if (thing instanceof THREE.Mesh && thing.geometry.type === "PlaneGeometry" && thing.material.vertexColors) {
+      thing.material.normalMap = groundNormals();
+      thing.material.normalScale.set(0.5, 0.5);
+      thing.material.needsUpdate = true;
+      thing.onBeforeRender = () => (time.value = performance.now() / 1000);
+    }
+  }
+
   const gltf = await new GLTFLoader().loadAsync("/models/island.glb").catch(() => null);
   if (!gltf) return;
   const model = (name: string) => gltf.scene.getObjectByName(name)!;
@@ -32,6 +92,7 @@ export async function upgradeScenery(scene: THREE.Object3D, places: Place[]) {
       const meshes = parts(name);
       thing.geometry = mergeGeometries(meshes.map((m) => m.geometry), true)!;
       thing.material = meshes.map((m) => m.material as THREE.Material);
+      thing.material.forEach((m: THREE.Material) => /Leaf|Needle|Frond/.test(m.name) && sway(m));
       // trees and palms had a separate trunk, which the model already includes
       if (name !== "Rock") things[i - 1].visible = false;
     } else if (thing instanceof THREE.Group) {
