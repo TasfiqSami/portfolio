@@ -1,5 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { mood, setSound } from "../atmosphere";
 import { seo, site } from "../data/site";
 import type { Place, createWorld } from "../world";
 
@@ -17,6 +18,7 @@ function Game() {
   const [near, setNear] = useState<Place | null>(null);
   const [egg, setEgg] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [sound, setOn] = useState(false);
 
   useEffect(() => {
     let gone = false;
@@ -30,6 +32,7 @@ function Game() {
     return () => {
       gone = true;
       world.current?.dispose();
+      setSound(false);
     };
   }, []);
 
@@ -39,6 +42,10 @@ function Game() {
       <div className="hud top">
         <h1>{site.name}</h1>
         <p>{egg ? "You have the Dragon Egg. You’re the EggHolder." : "Walk with WASD or arrows, or tap the ground. An egg is hidden out there."}</p>
+        <p className="toggles">
+          <button onClick={() => (mood.night = !mood.night)}>Day / night</button>
+          <button aria-pressed={sound} onClick={() => { setSound(!sound); setOn(!sound); }}>{sound ? "Sound on" : "Sound off"}</button>
+        </p>
         <nav aria-label="Skip the game">
           <Link to="/projects">Projects</Link>
           <Link to="/about">About</Link>
