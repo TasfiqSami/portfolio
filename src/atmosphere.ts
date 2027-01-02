@@ -9,6 +9,9 @@ export const mood = {
   lite: typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches,
 };
 
+/** Where the player stands, read by the minimap. */
+export const player = { x: 0, z: 0 };
+
 let audio: AudioContext | null = null;
 
 /** Surf made from filtered noise, so there is no sound file to host. */
@@ -71,6 +74,9 @@ export function addAtmosphere(scene: THREE.Scene) {
       // resizing has to wait until this frame has been drawn
       queueMicrotask(() => renderer.setPixelRatio(lite ? 1 : Math.min(devicePixelRatio, 1.75)));
     }
+    // the sun follows the player, so its target is their position
+    player.x = sun.target.position.x;
+    player.z = sun.target.position.z;
     const now = performance.now();
     k = THREE.MathUtils.damp(k, mood.night ? 1 : 0, 1.5, Math.min((now - last) / 1000, 0.1));
     last = now;

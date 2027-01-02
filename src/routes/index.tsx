@@ -2,6 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { mood, setSound } from "../atmosphere";
 import { seo, site } from "../data/site";
+import { Minimap } from "../Minimap";
 import type { Place, createWorld } from "../world";
 
 export const Route = createFileRoute("/")({
@@ -77,6 +78,7 @@ function Game() {
           <Link to="/contact">Contact</Link>
         </nav>
       </div>
+      {all.length > 0 && <Minimap places={all} visited={visited} />}
       {failed && <p className="hud info">The 3D world couldn’t load on this device. Use the links at the top.</p>}
       {near && (
         <div className="hud info" role="status">

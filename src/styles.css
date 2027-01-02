@@ -19,3 +19,5 @@ dt { font-weight: 700; } dd { color: var(--soft); margin-bottom: .75rem; }
 .toggles { display: flex; flex-wrap: wrap; gap: .5rem; } .toggles button, .travel button { flex: none; background: #ffffff12; color: var(--ink); border: 0; border-radius: 8px; padding: .4rem .8rem; font: inherit; font-size: .85rem; cursor: pointer; }
 @media (pointer: coarse) { .toggles button, .travel button, .top nav a { min-height: 44px; display: inline-flex; align-items: center; } }
 @media (max-width: 640px) { .top { padding: .5rem .7rem; } .top p { font-size: .75rem; line-height: 1.35; } .toggles { gap: .3rem; } .toggles button { padding: .3rem .55rem; font-size: .75rem; } }
+.map { position: absolute; top: .75rem; right: .75rem; width: 11rem; aspect-ratio: 1; padding: .4rem; background: #071525d9; border: 1px solid #67e8f944; border-radius: 50%; pointer-events: none; }
+@media (max-width: 640px) { .map { top: auto; bottom: 5rem; width: 6.5rem; } .game:has(.info) .map { display: none; } }
