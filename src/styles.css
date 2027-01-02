@@ -15,4 +15,7 @@ dt { font-weight: 700; } dd { color: var(--soft); margin-bottom: .75rem; }
 .info { bottom: 4.5rem; left: 50%; translate: -50%; width: min(26rem, calc(100% - 1.5rem)); } .info h2 { margin: 0 0 .25rem; font-size: 1.25rem; }
 .button { display: inline-block; background: var(--accent); color: var(--bg); padding: .4rem 1rem; border-radius: 8px; font-weight: 700; text-decoration: none; }
 .travel { bottom: .75rem; left: .75rem; right: .75rem; display: flex; gap: .5rem; overflow-x: auto; padding: .5rem; }
-.toggles { display: flex; gap: .5rem; } .toggles button, .travel button { flex: none; background: #ffffff12; color: var(--ink); border: 0; border-radius: 8px; padding: .4rem .8rem; font: inherit; font-size: .85rem; cursor: pointer; }
+.loading { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; text-align: center; background: var(--bg); } progress { width: 14rem; accent-color: var(--accent); }
+.toggles { display: flex; flex-wrap: wrap; gap: .5rem; } .toggles button, .travel button { flex: none; background: #ffffff12; color: var(--ink); border: 0; border-radius: 8px; padding: .4rem .8rem; font: inherit; font-size: .85rem; cursor: pointer; }
+@media (pointer: coarse) { .toggles button, .travel button, .top nav a { min-height: 44px; display: inline-flex; align-items: center; } }
+@media (max-width: 640px) { .top { padding: .5rem .7rem; } .top p { font-size: .75rem; line-height: 1.35; } .toggles { gap: .3rem; } .toggles button { padding: .3rem .55rem; font-size: .75rem; } }

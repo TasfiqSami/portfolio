@@ -2,8 +2,12 @@ import * as THREE from "three";
 
 const dhakaHour = () => Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Asia/Dhaka" }).format(new Date()));
 
-/** Night falls when it is night in Dhaka. The HUD button can flip it. */
-export const mood = { night: dhakaHour() < 6 || dhakaHour() >= 18 };
+/** Night falls when it is night in Dhaka. The HUD buttons can change both settings. */
+export const mood = {
+  night: dhakaHour() < 6 || dhakaHour() >= 18,
+  // phones start with lighter graphics
+  lite: typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches,
+};
 
 let audio: AudioContext | null = null;
 
@@ -57,7 +61,16 @@ export function addAtmosphere(scene: THREE.Scene) {
   const night = { sun: new THREE.Color(0x8fb0ff), fog: new THREE.Color(0x0b1830) };
   let k = mood.night ? 1 : 0;
   let last = performance.now();
-  const update = () => {
+  let lite: boolean | null = null;
+  const update = (renderer: THREE.WebGLRenderer) => {
+    if (lite !== mood.lite) {
+      lite = mood.lite;
+      sun.castShadow = !lite;
+      // thousands of grass tufts are the cheapest thing to lose
+      for (const o of scene.children) if (o instanceof THREE.InstancedMesh && o.count >= 8000) o.visible = !lite;
+      // resizing has to wait until this frame has been drawn
+      queueMicrotask(() => renderer.setPixelRatio(lite ? 1 : Math.min(devicePixelRatio, 1.75)));
+    }
     const now = performance.now();
     k = THREE.MathUtils.damp(k, mood.night ? 1 : 0, 1.5, Math.min((now - last) / 1000, 0.1));
     last = now;

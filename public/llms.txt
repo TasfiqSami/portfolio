@@ -6,3 +6,11 @@
 - [Projects](https://tasfiqahmed.com/projects): selected work
 - [About](https://tasfiqahmed.com/about): experience, skills, common questions
 - [Contact](https://tasfiqahmed.com/contact): email and phone
+
+## Projects
+- [Syxlor Deen](https://github.com/TasfiqSami/syxlor-deen): Quran and Islamic learning app
+- [Syxlor MD Viewer](https://github.com/TasfiqSami/advanced-mdviewer): private Markdown workspace
+- [FriendShield](https://github.com/Syxlor/FriendShield): Fabric mod that prevents friendly hits
+- [EggHolder](https://github.com/TasfiqSami/EggHolder): Dragon Egg hunt event for Paper
+- [RenderfrostCore](https://github.com/TasfiqSami/RenderfrostCore): SMP core plugin
+- [Hotbar Heads](https://github.com/TasfiqSami/Hotbar-Heads): Fabric HUD mod

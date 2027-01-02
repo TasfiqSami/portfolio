@@ -1,8 +1,13 @@
 # Portfolio
 
-Source for tasfiqahmed.com, built with TanStack Start and plain CSS.
+An open world portfolio built with TanStack Start and three.js. Walk the island; each house is a project.
 
     bun install
     bun run dev
 
-Content lives in `src/data/site.ts`. To show a CV link, add `public/resume.pdf` and set `resume` in that file.
+- Projects and text: `src/data/site.ts`
+- Island and scenery: `src/island.ts`, `src/life.ts`
+- Optional detailed models: put `island.glb` in `public/models/`
+- CV: add `public/resume.pdf` and set `resume` in `src/data/site.ts`
+
+Check `CREDITS.md` before publishing.

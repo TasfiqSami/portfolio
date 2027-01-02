@@ -19,12 +19,19 @@ function Game() {
   const [egg, setEgg] = useState(false);
   const [failed, setFailed] = useState(false);
   const [sound, setOn] = useState(false);
+  const [lite, setLite] = useState(false);
+  const [loaded, setLoaded] = useState(0);
 
   useEffect(() => {
     let gone = false;
-    import("../world")
-      .then((w) => {
+    setLite(mood.lite);
+    Promise.all([import("../world"), import("three")])
+      .then(([w, three]) => {
         if (gone) return;
+        three.DefaultLoadingManager.onProgress = (_, done, total) => setLoaded((p) => Math.max(p, Math.round((done / total) * 100)));
+        three.DefaultLoadingManager.onLoad = () => setLoaded(100);
+        // never trap the visitor behind the loader if one file hangs
+        setTimeout(() => setLoaded(100), 20000);
         world.current = w.createWorld(box.current!, setNear, () => setEgg(true));
         setAll(w.places);
       })
@@ -38,13 +45,20 @@ function Game() {
 
   return (
     <div className="game">
-      <div ref={box} className="screen" />
+      <div ref={box} className="screen" role="img" aria-label="3D island. Each house is one of Tasfiq’s projects; the buttons below take you there." />
+      {loaded < 100 && !failed && (
+        <div className="loading">
+          <p>Loading the island… {loaded}%</p>
+          <progress value={loaded} max={100} aria-label="Loading" />
+        </div>
+      )}
       <div className="hud top">
         <h1>{site.name}</h1>
         <p>{egg ? "You have the Dragon Egg. You’re the EggHolder." : "Walk with WASD or arrows, or tap the ground. An egg is hidden out there."}</p>
         <p className="toggles">
           <button onClick={() => (mood.night = !mood.night)}>Day / night</button>
           <button aria-pressed={sound} onClick={() => { setSound(!sound); setOn(!sound); }}>{sound ? "Sound on" : "Sound off"}</button>
+          <button aria-pressed={lite} onClick={() => { mood.lite = !lite; setLite(!lite); }}>{lite ? "Light graphics" : "Full graphics"}</button>
         </p>
         <nav aria-label="Skip the game">
           <Link to="/projects">Projects</Link>
