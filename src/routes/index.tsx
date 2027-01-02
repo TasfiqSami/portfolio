@@ -21,6 +21,12 @@ function Game() {
   const [sound, setOn] = useState(false);
   const [lite, setLite] = useState(false);
   const [loaded, setLoaded] = useState(0);
+  const [visited, setVisited] = useState<string[]>([]);
+  const done = all.length > 0 && visited.length === all.length;
+
+  useEffect(() => {
+    if (near) setVisited((v) => (v.includes(near.name) ? v : [...v, near.name]));
+  }, [near]);
 
   useEffect(() => {
     let gone = false;
@@ -55,6 +61,11 @@ function Game() {
       <div className="hud top">
         <h1>{site.name}</h1>
         <p>{egg ? "You have the Dragon Egg. You’re the EggHolder." : "Walk with WASD or arrows, or tap the ground. An egg is hidden out there."}</p>
+        {all.length > 0 && (
+          <p role="status">
+            {done ? <>Quest complete: you’ve seen everything. <a href={`mailto:${site.email}`}>Now say hi</a></> : `Quest: visit every house (${visited.length}/${all.length})`}
+          </p>
+        )}
         <p className="toggles">
           <button onClick={() => (mood.night = !mood.night)}>Day / night</button>
           <button aria-pressed={sound} onClick={() => { setSound(!sound); setOn(!sound); }}>{sound ? "Sound on" : "Sound off"}</button>
@@ -76,7 +87,7 @@ function Game() {
       )}
       <div className="hud travel" aria-label="Fast travel">
         {all.map((p) => (
-          <button key={p.name} onClick={(e) => { world.current?.travel(p); e.currentTarget.blur(); }}>{p.name}</button>
+          <button key={p.name} onClick={(e) => { world.current?.travel(p); e.currentTarget.blur(); }}>{visited.includes(p.name) ? "✓ " : ""}{p.name}</button>
         ))}
       </div>
     </div>
